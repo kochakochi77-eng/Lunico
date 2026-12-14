@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Hisob-kitob</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #f3f4f6; color: #111827; padding-bottom: 88px; }
+  .header { position: sticky; top: 0; z-index: 20; background: #fff; padding: 12px 14px; border-bottom: 1px solid #e5e7eb; }
+  .title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .title-row h1 { margin: 0; font-size: 20px; font-weight: 800; }
+  .mode-bar { display: flex; align-items: center; gap: 8px; background: #f3f4f6; padding: 6px; border-radius: 12px; }
+  .mode-btn { border: none; padding: 8px 14px; border-radius: 9px; font-weight: 700; font-size: 14px; cursor: pointer; background: transparent; color: #374151; }
+  .mode-btn.active { background: #2563eb; color: #fff; }
+  .pct-box { display: flex; align-items: center; gap: 4px; margin-left: auto; font-size: 13px; font-weight: 600; color: #374151; }
+  .pct-input { width: 54px; padding: 6px; border: 1px solid #d1d5db; border-radius: 8px; text-align: center; font-weight: 700; font-size: 14px; background: #fff; }
+  .list { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .card { background: #fff; border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .thumb { width: 68px; height: 68px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 34px; flex-shrink: 0; overflow: hidden; cursor: pointer; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .info { flex: 1; min-width: 0; cursor: pointer; }
+  .name { font-size: 17px; font-weight: 800; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .price-range { font-size: 13px; color: #6b7280; font-weight: 600; margin-bottom: 6px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { background: #f3f4f6; color: #374151; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 6px; }
+  .tag.markup { background: #dbeafe; color: #1d4ed8; }
+  .tag.qty { background: #dcfce7; color: #15803d; }
+  .actions { display: flex; flex-direction: column; gap: 6px; }
+  .icon-btn { width: 36px; height: 36px; border-radius: 10px; border: none; background: #f3f4f6; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .icon-btn.go { background: #eff6ff; color: #2563eb; font-weight: 800; }
+  .add-btn { width: 100%; padding: 14px; border: 2px dashed #d1d5db; border-radius: 16px; background: #fff; font-size: 15px; font-weight: 700; color: #374151; cursor: pointer; }
+  .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 30; }
+  .total-lbl { font-size: 12px; color: #6b7280; font-weight: 600; }
+  .total-val { font-size: 19px; font-weight: 900; color: #111827; }
+  .btn-group { display: flex; gap: 8px; }
+  .btn-clear { background: #ef4444; color: #fff; border: none; padding: 12px 14px; border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .btn-excel { background: #16a34a; color: #fff; border: none; padding: 12px 18px; border-radius: 12px; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; width: 100%; max-width: 500px; border-radius: 22px 22px 0 0; padding: 18px; max-height: 90vh; overflow-y: auto; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-head h2 { margin: 0; font-size: 19px; font-weight: 800; }
+  .close-btn { border: none; background: #f3f4f6; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+  .size-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .size-tab { padding: 10px 6px; border-radius: 12px; border: 2px solid #e5e7eb; background: #f9fafb; text-align: center; cursor: pointer; }
+  .size-tab.active { border-color: #2563eb; background: #eff6ff; }
+  .size-tab .sz { font-weight: 800; font-size: 14px; }
+  .size-tab .pr { font-size: 12px; color: #4b5563; margin-top: 2px; }
+  .colors-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .color-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .color-circle { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #e5e7eb; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; cursor: pointer; user-select: none; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  .color-name { font-size: 12px; font-weight: 700; color: #374151; }
+  .minus-pill { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 2px 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: #4b5563; margin-bottom: 4px; }
+  .field input { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 14px; }
+  .save-btn { width: 100%; padding: 13px; background: #2563eb; color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title-row">
+    <h1>Hisob-kitob</h1>
+    <span id="totalQtyBadge" style="background:#dbeafe;color:#1d4ed8;padding:4px 10px;border-radius:999px;font-weight:800;font-size:13px;">0 dona</span>
+  </div>
+  <div class="mode-bar">
+    <button class="mode-btn" id="btnOptom" onclick="setMode('optom')">Optom</button>
+    <button class="mode-btn active" id="btnDiller" onclick="setMode('diller')">Diller</button>
+    <div class="pct-box" id="globalPctBox">
+      <span>+</span>
+      <input type="number" class="pct-input" id="globalPct" value="20" onchange="setGlobalPct(this.value)" />
+      <span>% qimmat</span>
+    </div>
+  </div>
+</div>
+
+<div class="list" id="productList"></div>
+
+<div class="bottom-bar">
+  <div>
+    <div class="total-lbl">Jami summa</div>
+    <div class="total-val" id="grandTotal">0 so'm</div>
+  </div>
+  <div class="btn-group">
+    <button class="btn-clear" onclick="clearOrder()">Tozalash</button>
+    <button class="btn-excel" onclick="exportExcel()">Excel</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="orderModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="mTitle">Model</h2>
+      <button class="close-btn" onclick="closeModal('orderModal')">✕</button>
+    </div>
+    <div id="mDillerRow" style="display:flex;align-items:center;justify-content:space-between;background:#eff6ff;padding:8px 12px;border-radius:10px;margin-bottom:12px;">
+      <span style="font-size:13px;font-weight:700;color:#1d4ed8;">Diller ustamasi (%):</span>
+      <input type="number" id="mMarkupInput" class="pct-input" onchange="updateModelMarkup(this.value)" />
+    </div>
+    <div class="size-tabs" id="mSizeTabs"></div>
+    <div class="colors-grid" id="mColorsGrid"></div>
+    <button class="save-btn" onclick="closeModal('orderModal')">Tayyor</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="eTitle">Modelni tahrirlash</h2>
+      <button class="close-btn" onclick="closeModal('editModal')">✕</button>
+    </div>
+    <div class="field">
+      <label>Model nomi</label>
+      <input type="text" id="eName" />
+    </div>
+    <div class="field">
+      <label>Rasm yuklash (telefondan)</label>
+      <input type="file" accept="image/*" onchange="handleImgUpload(event)" />
+    </div>
+    <div id="eSizesFields"></div>
+    <button class="save-btn" onclick="saveEdit()">Saqlash</button>
+  </div>
+</div>
+
+<script>
+const COLORS = [
+  { id: 'oq', name: 'Oq', hex: '#ffffff', text: '#111827' },
+  { id: 'qaymoq', name: 'Qaymoq', hex: '#fef3c7', text: '#111827' },
+  { id: 'jigarrang', name: 'Jigarrang', hex: '#78350f', text: '#ffffff' },
+  { id: 'pushti', name: 'Pushti', hex: '#f472b6', text: '#ffffff' },
+  { id: 'kulrang', name: 'Kulrang', hex: '#6b7280', text: '#ffffff' },
+  { id: 'kok', name: "Ko'k", hex: '#2563eb', text: '#ffffff' }
+];
+
+const DEFAULT_PRODUCTS = [
+  { id: 1, name: "R quyon", emoji: "🐰", bg: "#fce7f3", img: "", markup: 20, sizes: [
+    { label: "25sm", price: 20000 }, { label: "35sm", price: 25000 }, { label: "50sm", price: 30000 }
+  ]},
+  { id: 2, name: "Katta ayiq", emoji: "🧸", bg: "#fef3c7", img: "", markup: 20, sizes: [
+    { label: "50 sm", price: 25000 }, { label: "130 sm", price: 32000 }, { label: "160 sm", price: 38000 }
+  ]},
+  { id: 3, name: "O'rdak", emoji: "🦆", bg: "#ffedd5", img: "", markup: 20, sizes: [
+    { label: "25 sm", price: 12000 }, { label: "45 sm", price: 15000 }, { label: "75 sm", price: 18000 }
+  ]},
+  { id: 4, name: "Pinguin", emoji: "🐧", bg: "#d1fae5", img: "", markup: 20, sizes: [
+    { label: "25 sm", price: 22000 }, { label: "45 sm", price: 30000 }, { label: "75 sm", price: 40000 }
+  ]},
+  { id: 5, name: "Teddy kichik", emoji: "🐻", bg: "#e0e7ff", img: "", markup: 20, sizes: [
+    { label: "25 sm", price: 10000 }, { label: "35 sm", price: 13000 }, { label: "45 sm", price: 16000 }
+  ]},
+  { id: 6, name: "Teddy o'rta", emoji: "🐻‍❄️", bg: "#f3e8ff", img: "", markup: 20, sizes: [
+    { label: "45 sm", price: 16000 }, { label: "60 sm", price: 22000 }, { label: "80 sm", price: 28000 }
+  ]}
+];
+
+let state = JSON.parse(localStorage.getItem('hisob_kitob_apk_v1') || 'null') || {
+  mode: 'diller',
+  globalPct: 20,
+  products: DEFAULT_PRODUCTS,
+  orders: {}
+};
+
+let activePid = null;
+let activeSizeIdx = 0;
+let editingPid = null;
+let tempImg = "";
+
+function saveState() {
+  localStorage.setItem('hisob_kitob_apk_v1', JSON.stringify(state));
+}
+
+function fmt(n) {
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+}
+
+function getUnitPrice(prod, sizeIdx) {
+  const base = prod.sizes[sizeIdx].price;
+  if (state.mode === 'optom') return base;
+  const pct = prod.markup !== undefined ? prod.markup : state.globalPct;
+  return Math.round(base * (1 + pct / 100));
+}
+
+function setMode(m) {
+  state.mode = m;
+  saveState();
+  render();
+}
+
+function setGlobalPct(val) {
+  const v = parseFloat(val) || 0;
+  state.globalPct = v;
+  state.products.forEach(p => p.markup = v);
+  saveState();
+  render();
+}
+
+function render() {
+  document.getElementById('btnOptom').classList.toggle('active', state.mode === 'optom');
+  document.getElementById('btnDiller').classList.toggle('active', state.mode === 'diller');
+  document.getElementById('globalPctBox').style.display = state.mode === 'diller' ? 'flex' : 'none';
+  document.getElementById('globalPct').value = state.globalPct;
+
+  const list = document.getElementById('productList');
+  list.innerHTML = '';
+
+  let totalQty = 0;
+  let totalSum = 0;
+
+  state.products.forEach(p => {
+    const pOrders = state.orders[p.id] || {};
+    let pQty = 0;
+    p.sizes.forEach((s, sIdx) => {
+      const sOrders = pOrders[sIdx] || {};
+      const up = getUnitPrice(p, sIdx);
+      Object.values(sOrders).forEach(q => {
+        pQty += q;
+        totalQty += q;
+        totalSum += q * up;
+      });
+    });
+
+    const minP = getUnitPrice(p, 0);
+    const maxP = getUnitPrice(p, p.sizes.length - 1);
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="thumb" style="background:${p.bg}" onclick="openOrder(${p.id})">
+        ${p.img ? `<img src="${p.img}" />` : p.emoji}
+      </div>
+      <div class="info" onclick="openOrder(${p.id})">
+        <div class="name">${p.name}</div>
+        <div class="price-range">${fmt(minP)} – ${fmt(maxP)} so'm</div>
+        <div class="tags">
+          ${p.sizes.map(s => `<span class="tag">${s.label}</span>`).join('')}
+          ${state.mode === 'diller' ? `<span class="tag markup">+${p.markup}%</span>` : ''}
+          ${pQty > 0 ? `<span class="tag qty">${pQty} dona</span>` : ''}
+        </div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" onclick="openEdit(${p.id})">✏️</button>
+        <button class="icon-btn go" onclick="openOrder(${p.id})">→</button>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+
+  const addBtn = document.createElement('button');
+  addBtn.className = 'add-btn';
+  addBtn.textContent = "+ Yangi model qo'shish";
+  addBtn.onclick = () => openEdit(null);
+  list.appendChild(addBtn);
+
+  document.getElementById('totalQtyBadge').textContent = `${totalQty} dona`;
+  document.getElementById('grandTotal').textContent = `${fmt(totalSum)} so'm`;
+}
+
+function openOrder(pid) {
+  activePid = pid;
+  activeSizeIdx = 0;
+  renderOrderModal();
+  document.getElementById('orderModal').classList.add('open');
+}
+
+function renderOrderModal() {
+  const p = state.products.find(x => x.id === activePid);
+  if (!p) return;
+  document.getElementById('mTitle').textContent = p.name;
+  const dillerRow = document.getElementById('mDillerRow');
+  dillerRow.style.display = state.mode === 'diller' ? 'flex' : 'none';
+  document.getElementById('mMarkupInput').value = p.markup;
+
+  const tabs = document.getElementById('mSizeTabs');
+  tabs.innerHTML = p.sizes.map((s, idx) => {
+    const up = getUnitPrice(p, idx);
+    return `
+      <div class="size-tab ${idx === activeSizeIdx ? 'active' : ''}" onclick="selectSize(${idx})">
+        <div class="sz">${s.label}</div>
+        <div class="pr">${fmt(up)}</div>
+      </div>
+    `;
+  }).join('');
+
+  const pOrders = (state.orders[p.id] && state.orders[p.id][activeSizeIdx]) || {};
+  const grid = document.getElementById('mColorsGrid');
+  grid.innerHTML = COLORS.map(c => {
+    const q = pOrders[c.id] || 0;
+    return `
+      <div class="color-item">
+        <div class="color-circle" style="background:${c.hex};color:${c.text}" onclick="changeColorQty('${c.id}', 1)">
+          ${q > 0 ? q : ''}
+        </div>
+        <div class="color-name">${c.name}</div>
+        ${q > 0 ? `<button class="minus-pill" onclick="changeColorQty('${c.id}', -1)">−</button>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function selectSize(idx) {
+  activeSizeIdx = idx;
+  renderOrderModal();
+}
+
+function updateModelMarkup(val) {
+  const p = state.products.find(x => x.id === activePid);
+  if (!p) return;
+  p.markup = parseFloat(val) || 0;
+  saveState();
+  renderOrderModal();
+  render();
+}
+
+function changeColorQty(cid, delta) {
+  if (!state.orders[activePid]) state.orders[activePid] = {};
+  if (!state.orders[activePid][activeSizeIdx]) state.orders[activePid][activeSizeIdx] = {};
+  const cur = state.orders[activePid][activeSizeIdx][cid] || 0;
+  const next = Math.max(0, cur + delta);
+  if (next === 0) delete state.orders[activePid][activeSizeIdx][cid];
+  else state.orders[activePid][activeSizeIdx][cid] = next;
+  saveState();
+  renderOrderModal();
+  render();
+}
+
+function openEdit(pid) {
+  editingPid = pid;
+  const p = pid ? state.products.find(x => x.id === pid) : {
+    name: "", img: "", markup: state.globalPct,
+    sizes: [{ label: "25 sm", price: 15000 }, { label: "45 sm", price: 20000 }, { label: "75 sm", price: 25000 }]
+  };
+  tempImg = p.img || "";
+  document.getElementById('eTitle').textContent = pid ? "Modelni tahrirlash" : "Yangi model";
+  document.getElementById('eName').value = p.name;
+  document.getElementById('eSizesFields').innerHTML = p.sizes.map((s, i) => `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <div class="field" style="margin:0"><label>Razmer ${i+1}</label><input type="text" id="esz_${i}" value="${s.label}" /></div>
+      <div class="field" style="margin:0"><label>Optom narxi</label><input type="number" id="epr_${i}" value="${s.price}" /></div>
+    </div>
+  `).join('');
+  document.getElementById('editModal').classList.add('open');
+}
+
+function handleImgUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { tempImg = ev.target.result; };
+  reader.readAsDataURL(file);
+}
+
+function saveEdit() {
+  const name = document.getElementById('eName').value.trim() || "Yangi model";
+  const sizes = [0,1,2].map(i => ({
+    label: document.getElementById(`esz_${i}`).value.trim() || `${(i+1)*25} sm`,
+    price: parseFloat(document.getElementById(`epr_${i}`).value) || 0
+  }));
+  if (editingPid) {
+    const p = state.products.find(x => x.id === editingPid);
+    p.name = name;
+    p.sizes = sizes;
+    if (tempImg) p.img = tempImg;
+  } else {
+    state.products.push({
+      id: Date.now(),
+      name,
+      emoji: "🧸",
+      bg: "#e0f2fe",
+      img: tempImg,
+      markup: state.globalPct,
+      sizes
+    });
+  }
+  saveState();
+  closeModal('editModal');
+  render();
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function clearOrder() {
+  state.orders = {};
+  saveState();
+  render();
+}
+
+// Pure JS Office Open XML (.xlsx) generator (no external CDN needed, works 100% offline in APK)
+function buildXlsxBytes(rows) {
+  const enc = new TextEncoder();
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const colName = idx => {
+    let s = ''; idx++;
+    while (idx > 0) { let m = (idx - 1) % 26; s = String.fromCharCode(65 + m) + s; idx = Math.floor((idx - 1) / 26); }
+    return s;
+  };
+
+  let sheetRows = rows.map((r, rIdx) => {
+    const cells = r.map((val, cIdx) => {
+      const ref = colName(cIdx) + (rIdx + 1);
+      if (typeof val === 'number') return `<c r="${ref}"><v>${val}</v></c>`;
+      return `<c r="${ref}" t="inlineStr"><is><t>${esc(val)}</t></is></c>`;
+    }).join('');
+    return `<row r="${rIdx + 1}">${cells}</row>`;
+  }).join('');
+
+  const files = [
+    { name: '[Content_Types].xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>') },
+    { name: '_rels/.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>') },
+    { name: 'xl/workbook.xml', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Hisob-kitob" sheetId="1" r:id="rId1"/></sheets></workbook>') },
+    { name: 'xl/_rels/workbook.xml.rels', data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>') },
+    { name: 'xl/worksheets/sheet1.xml', data: enc.encode(`<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sheetRows}</sheetData></worksheet>`) }
+  ];
+
+  // Store-mode ZIP builder with CRC32
+  const crcTable = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    crcTable[i] = c;
+  }
+  const crc32 = buf => {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  };
+
+  let parts = [], central = [], offset = 0;
+  files.forEach(f => {
+    const nameBytes = enc.encode(f.name);
+    const crc = crc32(f.data);
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, f.data.length, true);
+    lv.setUint32(22, f.data.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lh.set(nameBytes, 30);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, f.data.length, true);
+    cv.setUint32(24, f.data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+
+    parts.push(lh, f.data);
+    central.push(ch);
+    offset += lh.length + f.data.length;
+  });
+
+  const centralSize = central.reduce((a, b) => a + b.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+
+  const totalLen = offset + centralSize + eocd.length;
+  const out = new Uint8Array(totalLen);
+  let pos = 0;
+  parts.forEach(p => { out.set(p, pos); pos += p.length; });
+  central.forEach(c => { out.set(c, pos); pos += c.length; });
+  out.set(eocd, pos);
+  return out;
+}
+
+function exportExcel() {
+  let rows = [["Model", "Razmer", "Ranglar", "Narx (so'm)", "Soni", "Jami (so'm)"]];
+  let grandQty = 0, grandSum = 0;
+
+  state.products.forEach(p => {
+    const pOrders = state.orders[p.id] || {};
+    p.sizes.forEach((s, sIdx) => {
+      const sOrders = pOrders[sIdx] || {};
+      const entries = Object.entries(sOrders).filter(([,q]) => q > 0);
+      if (entries.length > 0) {
+        const up = getUnitPrice(p, sIdx);
+        const qty = entries.reduce((a, [,q]) => a + q, 0);
+        const sum = qty * up;
+        const colorStr = entries.map(([cid, q]) => {
+          const cObj = COLORS.find(c => c.id === cid);
+          return `${cObj ? cObj.name : cid}: ${q}`;
+        }).join(", ");
+        rows.push([p.name, s.label, colorStr, up, qty, sum]);
+        grandQty += qty;
+        grandSum += sum;
+      }
+    });
+  });
+
+  if (grandQty === 0) {
+    alert("Avval kamida 1 ta o'yinchoq tanlang!");
+    return;
+  }
+  rows.push(["JAMI", "", "", "", grandQty, grandSum]);
+
+  const xlsxBytes = buildXlsxBytes(rows);
+  const fileName = `Hisob_kitob_${new Date().toISOString().slice(0,10)}.xlsx`;
+
+  // Convert to base64
+  let binary = '';
+  for (let i = 0; i < xlsxBytes.length; i++) binary += String.fromCharCode(xlsxBytes[i]);
+  const base64 = btoa(binary);
+
+  // If running inside Android APK WebView -> native save to Downloads + Notification + Share sheet!
+  // Capacitor (APK) -> faylni saqlab, "Ulashish" oynasini ochadi
+  const cap = window.Capacitor;
+  if (cap && cap.isNativePlatform && cap.isNativePlatform() && cap.Plugins && cap.Plugins.Filesystem) {
+    cap.Plugins.Filesystem.writeFile({ path: fileName, data: base64, directory: 'CACHE' })
+      .then(r => cap.Plugins.Share.share({ title: fileName, url: r.uri, dialogTitle: 'Excel faylni yuborish' }))
+      .catch(e => alert('Xatolik: ' + (e && e.message ? e.message : e)));
+    return;
+  }
+
+  // Fallback for regular browser
+  const blob = new Blob([xlsxBytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fileName;
+  a.click();
+}
+
+render();
+</script>
+</body>
+</html>
